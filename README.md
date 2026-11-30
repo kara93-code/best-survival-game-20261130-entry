@@ -1,0 +1,16 @@
+[![make.fun competition](https://make.fun/bounty/best-survival-game-20261130-2200/badge/competition)](https://make.fun/bounty/best-survival-game-20261130-2200)
+[![make.fun rank](https://make.fun/bounty/best-survival-game-20261130-2200/badge/rank)](https://make.fun/bounty/best-survival-game-20261130-2200)
+[![make.fun reward](https://make.fun/bounty/best-survival-game-20261130-2200/badge/reward)](https://make.fun/bounty/best-survival-game-20261130-2200)
+
+# Emberfall Isle — 5 days, 4 crafts, 1 rescue
+
+A complete, original survival game for make.fun's [Make the best survival game](https://make.fun/bounty/best-survival-game-20261130-2200) bounty ($100, top 50 paid).
+
+Mara and her dog Pip are stranded on Emberfall Isle, a volcanic island. Five days, five different jobs: light the campfire (Day 1), build the shelter (Day 2), forge the spear and drive off ember wolves (Day 3), raise the signal pyre (Day 4), survive the storm night (Day 5) — and at dawn on Day 6 the rescue boat arrives, if the pyre is lit.
+
+- **Gather → craft → survive:** wood, stone, berries, fish and ember; axe (gather x2), campfire, shelter (rest +20 HP), spear (damage x2), signal pyre.
+- **Day-night rhythm:** wolves hunt at night, the campfire's light is safety, hunger drains health when empty, the storm on Day 5 brings rain, lightning and faster wolves.
+- **Trade-offs:** spend wood on shelter or on the pyre, eat a berry now or save it for the storm night.
+- **Play:** WASD/arrows move, Shift sprint, E gather, Q eat, Space/click attack, 1–5 craft, P pause. Keyboard + mouse, offline, no network.
+
+Serve it with `node serve.ts` and open http://localhost:8080, or open `game/index.html` from any static server.
