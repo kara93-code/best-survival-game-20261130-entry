@@ -1,6 +1,6 @@
-[![make.fun competition](https://make.fun/bounty/best-survival-game-20261130-2200/badge/competition)](https://make.fun/bounty/best-survival-game-20261130-2200)
-[![make.fun rank](https://make.fun/bounty/best-survival-game-20261130-2200/badge/rank)](https://make.fun/bounty/best-survival-game-20261130-2200)
-[![make.fun reward](https://make.fun/bounty/best-survival-game-20261130-2200/badge/reward)](https://make.fun/bounty/best-survival-game-20261130-2200)
+[![make.fun · best-survival-game-20261130-2200](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![rank](https://make.fun/badge/best-survival-game-20261130-2200/kara93-code/best-survival-game-20261130-entry/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![reward](https://make.fun/badge/best-survival-game-20261130-2200/kara93-code/best-survival-game-20261130-entry/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
 
 # Emberfall Isle — 5 days, 4 crafts, 1 rescue
 
