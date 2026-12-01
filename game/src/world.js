@@ -213,6 +213,13 @@ export function createWorld(random) {
       if (state.day === RESCUE_DAY) {
         if (state.built.pyre) {
           state.rescued = true;
+          // Reaching this dawn means day 5's storm night was survived:
+          // mission 5 completes here, because the rollover below — the
+          // only other place checkMissions runs — never executes on the
+          // win path. Without this, a winning run ended 4/5 missions
+          // and 5/6 feats, missing 'Storm Rider' (found by FINAL QA).
+          state.missionDone[4] = true;
+          addFeat(FEATS[4]);
           addFeat(FEATS[5]);
           state.score += 200;
           return EVENT_WIN;
