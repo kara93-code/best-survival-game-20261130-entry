@@ -30,11 +30,11 @@ function stageNight(world) {
   s.built.campfire = true; s.built.shelter = true;
   s.missionDone = [true, true, true, false, false];
   s.feats = ['First Flame', 'Roof Over Head', 'Wolf Bane'];
-  s.player.x = 620; s.player.y = 460; s.player.swing = 0.2;
+  s.player.x = 560; s.player.y = 440; s.player.swing = 0.2;
   s.wolves.push(
-    { x: 480, y: 380, health: 22, cooldown: 0, hitFlash: 0.12, night: true },
+    { x: 480, y: 380, health: 22, cooldown: 0, hitFlash: 0, night: true },
     { x: 860, y: 300, health: 34, cooldown: 0, hitFlash: 0, night: true },
-    { x: 1020, y: 520, health: 34, cooldown: 0, hitFlash: 0, night: true },
+    { x: 1090, y: 560, health: 34, cooldown: 0, hitFlash: 0, night: true },
   );
   s.dog.warn = true;
   s.message = 'Night — Pip warns: wolves close in!';

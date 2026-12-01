@@ -67,6 +67,7 @@ export const PALETTE = {
   daySkyTop: '#7ec8f2', daySkyLow: '#ffe9a8',
   duskSkyTop: '#5a3d7a', duskSkyLow: '#ff9a5c',
   nightSkyTop: '#0b1026', nightSkyLow: '#1d2b52',
+  stormSkyTop: '#161a2b', stormSkyLow: '#3a3049',
   dawnSkyTop: '#ff9a6b', dawnSkyLow: '#ffe9a8',
   sea: '#1d6f8e', seaLight: '#4fb3d1', sand: '#e8d29a', sandDark: '#c9ad6d',
   grass: '#5da24a', grassDark: '#3e7a35', forest: '#2f6b2e',
