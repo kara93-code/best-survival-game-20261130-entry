@@ -55,6 +55,21 @@ export const CRAFTS = {
   pyre: { key: '5', name: 'Signal Pyre', wood: 10, stone: 0, ember: 5, text: 'Call the boat' },
 };
 
+// Four upgrades. Each one spends resources for a better tool — the next
+// unlock after the craft that made it, so progression never stalls after
+// the five crafts are done. Axe II needs the axe, Spear II needs the spear.
+export const UPGRADES = {
+  axe2: { key: '6', name: 'Axe II', wood: 8, stone: 4, ember: 0, berry: 0, fish: 0, text: 'Gather +1 wood' },
+  spear2: { key: '7', name: 'Spear II', wood: 6, stone: 0, ember: 6, berry: 0, fish: 0, text: 'Damage x3' },
+  lantern: { key: '8', name: 'Lantern', wood: 4, stone: 0, ember: 4, berry: 0, fish: 0, text: 'Night light x2' },
+  boots: { key: '9', name: 'Boots', wood: 0, stone: 6, ember: 0, berry: 4, fish: 0, text: 'Move +25%' },
+};
+
+// Where each resource lives. Ember only on the volcano slope, fish only on
+// the beach, berries only in the forest — zones are mechanical, not just
+// visual. Wood and stone grow everywhere.
+export const ZONE_HINTS = 'EMBER: volcano • FISH: beach • BERRY: forest';
+
 export const NODES = {
   tree: { kind: 'tree', gives: 'wood', amount: 2, respawn: 18 },
   rock: { kind: 'rock', gives: 'stone', amount: 2, respawn: 22 },

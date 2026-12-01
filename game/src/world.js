@@ -1,7 +1,7 @@
 // Emberfall Isle — the simulation. One state object, fixed 1/60 s steps.
 // Gathering feeds crafting, crafting answers danger, and the day-night
 // rhythm changes what is safe: wolves hunt at night, the storm hunts on Day 5.
-import { CRAFTS, DAY_LENGTH, DAY_SECONDS, FEATS, MISSIONS, NODES, PLAYER, RESCUE_DAY, TOTAL_DAYS, WOLF } from './config.js';
+import { CRAFTS, DAY_LENGTH, DAY_SECONDS, FEATS, MISSIONS, NODES, PLAYER, RESCUE_DAY, TOTAL_DAYS, UPGRADES, WOLF } from './config.js';
 import { range } from './random.js';
 
 export const EVENT_HIT = 1;
@@ -15,9 +15,12 @@ const NODE_SPOTS = [
   ['tree', 150, 300], ['tree', 210, 520], ['tree', 330, 180], ['tree', 520, 560],
   ['tree', 700, 180], ['tree', 880, 520], ['tree', 1050, 300], ['tree', 1150, 540],
   ['rock', 280, 380], ['rock', 470, 250], ['rock', 760, 480], ['rock', 980, 200], ['rock', 1120, 380],
-  ['berry', 180, 430], ['berry', 420, 620], ['berry', 780, 340], ['berry', 920, 620], ['berry', 1080, 470],
+  // Berries grow only in the forest cluster (left, x 80–340, y 200–460).
+  ['berry', 140, 300], ['berry', 220, 380], ['berry', 260, 260], ['berry', 120, 420], ['berry', 300, 350],
+  // Fish live only on the beach (the shore, y 640–660).
   ['fish', 90, 640], ['fish', 1180, 650], ['fish', 640, 660],
-  ['ember', 560, 380], ['ember', 820, 300], ['ember', 1020, 560],
+  // Ember glows only on the volcano slope (x 560–760, y 280–380).
+  ['ember', 580, 330], ['ember', 700, 300], ['ember', 730, 350],
 ];
 
 export function createWorld(random) {
@@ -27,6 +30,7 @@ export function createWorld(random) {
     score: 0, feats: [],
     inventory: { wood: 0, stone: 0, berry: 2, fish: 0, ember: 0 },
     owned: { axe: false, spear: false, torch: false },
+    upgrades: { axe2: false, spear2: false, lantern: false, boots: false },
     built: { campfire: false, shelter: false, pyre: false },
     wolvesDriven: 0, gathered: 0, crafted: 0,
     missionDone: [false, false, false, false, false],
@@ -94,7 +98,9 @@ export function createWorld(random) {
     }
     if (!best) return 0;
     const mult = state.owned.axe ? 2 : 1;
-    const got = best.amount * mult;
+    // Axe II: +1 wood on every tree hit, before the axe multiplier.
+    const bonus = best.kind === 'tree' && state.upgrades.axe2 ? 1 : 0;
+    const got = (best.amount + bonus) * mult;
     const gives = NODES[best.kind].gives;
     state.inventory[gives] += got;
     state.gathered += got;
@@ -131,6 +137,25 @@ export function createWorld(random) {
     return EVENT_CRAFT;
   }
 
+  function upgrade(id) {
+    const up = UPGRADES[id];
+    if (!up) return 0;
+    if (state.upgrades[id]) { say(`${up.name} already owned.`); return 0; }
+    if (id === 'axe2' && !state.owned.axe) { say('Forge the axe first (key 1).'); return 0; }
+    if (id === 'spear2' && !state.owned.spear) { say('Forge the spear first (key 4).'); return 0; }
+    const inv = state.inventory;
+    if (inv.wood < up.wood || inv.stone < up.stone || inv.ember < up.ember || inv.berry < up.berry || inv.fish < up.fish) {
+      say(`Need ${up.wood} wood, ${up.stone} stone, ${up.ember} ember, ${up.berry} berry, ${up.fish} fish for ${up.name}.`);
+      return 0;
+    }
+    inv.wood -= up.wood; inv.stone -= up.stone; inv.ember -= up.ember; inv.berry -= up.berry; inv.fish -= up.fish;
+    state.upgrades[id] = true;
+    state.crafted += 1;
+    state.score += 40;
+    say(`${up.name} ready — ${up.text}.`);
+    return EVENT_CRAFT;
+  }
+
   function eat() {
     if (state.inventory.berry > 0) {
       state.inventory.berry -= 1;
@@ -155,8 +180,8 @@ export function createWorld(random) {
     if (p.swing > 0) return 0;
     p.swing = 0.28;
     let events = 0;
-    const reach = PLAYER.attackRange + (state.owned.spear ? 26 : 0);
-    const damage = PLAYER.attackDamage * (state.owned.spear ? 2 : 1);
+    const reach = PLAYER.attackRange + (state.upgrades.spear2 ? 40 : state.owned.spear ? 26 : 0);
+    const damage = PLAYER.attackDamage * (state.upgrades.spear2 ? 3 : state.owned.spear ? 2 : 1);
     for (const wolf of state.wolves) {
       const dist = Math.hypot(wolf.x - p.x, wolf.y - p.y);
       if (dist < reach + WOLF.radius) {
@@ -212,7 +237,8 @@ export function createWorld(random) {
     if (state.messageTime > 0) state.messageTime -= dt;
 
     const p = state.player;
-    const speed = sprint && state.stamina > 0 ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
+    // Boots: +25% move speed, walk and sprint alike.
+    const speed = (sprint && state.stamina > 0 ? PLAYER.sprintSpeed : PLAYER.walkSpeed) * (state.upgrades.boots ? 1.25 : 1);
     if (sprint && (move.x !== 0 || move.y !== 0)) state.stamina = Math.max(0, state.stamina - PLAYER.sprintStamina * dt);
     else state.stamina = Math.min(100, state.stamina + 14 * dt);
     p.x = Math.max(48, Math.min(1232, p.x + move.x * speed * dt));
@@ -230,6 +256,7 @@ export function createWorld(random) {
 
     if (actions.gather) events |= gatherNear();
     if (actions.craft) events |= craft(actions.craft);
+    if (actions.upgrade) events |= upgrade(actions.upgrade);
     if (actions.eat) eat();
     if (actions.attack) events |= attack();
 
@@ -284,6 +311,7 @@ export function createWorld(random) {
     state.score = 0; state.feats = [];
     state.inventory = { wood: 0, stone: 0, berry: 2, fish: 0, ember: 0 };
     state.owned = { axe: false, spear: false, torch: false };
+    state.upgrades = { axe2: false, spear2: false, lantern: false, boots: false };
     state.built = { campfire: false, shelter: false, pyre: false };
     state.wolvesDriven = 0; state.gathered = 0; state.crafted = 0;
     state.missionDone = [false, false, false, false, false];
@@ -298,7 +326,7 @@ export function createWorld(random) {
 
   freshNodes();
   return {
-    state, reset, step, craft, eat, attack, gatherNear, checkMissions, nightNow, isStorm, say,
+    state, reset, step, craft, upgrade, eat, attack, gatherNear, checkMissions, nightNow, isStorm, say,
     mission: () => MISSIONS[state.missionIndex],
   };
 }

@@ -2,7 +2,7 @@
 // The 1280x720 field is scaled to fit the window. Every HUD element is a
 // system, not decoration: health, hunger, stamina, day clock, mission,
 // inventory, feats and the dog's warning all read straight from the state.
-import { CRAFTS, DAY_LENGTH, DAY_SECONDS, MISSIONS, PALETTE, VIEW_H, VIEW_W } from './config.js';
+import { CRAFTS, DAY_LENGTH, DAY_SECONDS, MISSIONS, PALETTE, UPGRADES, VIEW_H, VIEW_W, ZONE_HINTS } from './config.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -170,7 +170,8 @@ export function createRenderer(canvas) {
       context.fillStyle = '#8d97a3'; context.beginPath(); context.ellipse(bx, by, br, br * 0.6, 0, 0, Math.PI * 2); context.fill();
       context.fillStyle = '#c8d0da'; context.beginPath(); context.ellipse(bx - 5, by - 5, br * 0.4, br * 0.25, 0, 0, Math.PI * 2); context.fill();
     }
-    for (const [bx, by] of [[420, 600], [980, 620], [300, 540]]) {
+    // Berry bushes grow only in the forest — same zone as the berry nodes.
+    for (const [bx, by] of [[200, 320], [280, 400], [150, 380]]) {
       context.fillStyle = '#2f7a2e'; context.beginPath(); context.arc(bx, by, 22, 0, Math.PI * 2); context.fill();
       context.fillStyle = PALETTE.berry;
       for (const [dx, dy] of [[-9, -4], [7, -8], [0, 7], [10, 3]]) { context.beginPath(); context.arc(bx + dx, by + dy, 4, 0, Math.PI * 2); context.fill(); }
@@ -330,9 +331,9 @@ export function createRenderer(canvas) {
       context.save();
       context.translate(p.x + 30 * p.facing, p.y + 2);
       context.rotate(swing * p.facing);
-      context.fillStyle = state.owned.spear ? '#c8d0da' : '#8a5a2e';
+      context.fillStyle = state.upgrades.spear2 ? '#ffd23e' : state.owned.spear ? '#c8d0da' : '#8a5a2e';
       context.fillRect(0, -38, 6, 78);
-      if (state.owned.spear) { context.fillStyle = '#e8eef4'; context.beginPath(); context.moveTo(3, -56); context.lineTo(-8, -36); context.lineTo(14, -36); context.closePath(); context.fill(); }
+      if (state.owned.spear) { context.fillStyle = state.upgrades.spear2 ? '#fff3c4' : '#e8eef4'; context.beginPath(); context.moveTo(3, -56); context.lineTo(-8, -36); context.lineTo(14, -36); context.closePath(); context.fill(); }
       context.restore();
     }
     text('MARA', p.x + 2, p.y - 60, 17, '#1d0f1d', 'center', true);
@@ -342,7 +343,39 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawHud(state) {
+  function costText(up) {
+    const parts = [];
+    if (up.wood) parts.push(`${up.wood}W`);
+    if (up.stone) parts.push(`${up.stone}S`);
+    if (up.ember) parts.push(`${up.ember}E`);
+    if (up.berry) parts.push(`${up.berry}B`);
+    if (up.fish) parts.push(`${up.fish}F`);
+    return parts.join(' ');
+  }
+  function canAfford(state, id) {
+    const up = UPGRADES[id];
+    const inv = state.inventory;
+    if (id === 'axe2' && !state.owned.axe) return false;
+    if (id === 'spear2' && !state.owned.spear) return false;
+    return inv.wood >= up.wood && inv.stone >= up.stone && inv.ember >= up.ember && inv.berry >= up.berry && inv.fish >= up.fish;
+  }
+  function drawUpgrades(state) {
+    // The progression system, readable at a glance: each upgrade names its
+    // key, its price in resources, and what it does. Owned = green check,
+    // affordable = bright, out of reach = dim.
+    chip(912, 186, 356, 118, PALETTE.hudBack);
+    text('UPGRADES — keys 6–9', 924, 206, 14, PALETTE.text, 'left', true);
+    Object.entries(UPGRADES).forEach(([id, up], i) => {
+      const owned = state.upgrades[id];
+      const afford = canAfford(state, id);
+      const color = owned ? PALETTE.good : afford ? '#ffd23e' : PALETTE.muted;
+      const mark = owned ? '✓' : up.key;
+      text(`${mark} ${up.name} — ${costText(up)} — ${up.text}`, 924, 226 + i * 16, 13, color, 'left', owned);
+    });
+    text(ZONE_HINTS, 924, 294, 11, PALETTE.muted, 'left');
+  }
+
+  function drawHud(state, screen) {
     chip(12, 12, 560, 108, PALETTE.hudBack);
     text('EMBERFALL ISLE — 5 DAYS, 4 CRAFTS, 1 RESCUE', 24, 34, 17, PALETTE.text, 'left', true);
     bar(24, 44, 240, 16, state.health / 100, '#e84a4a', `HEALTH ${Math.round(state.health)}`);
@@ -363,9 +396,12 @@ export function createRenderer(canvas) {
       const done = state.missionDone[i];
       text(`${done ? '✓' : '○'} Day ${m.day} — ${m.title}`, 924, 56 + i * 13, 12, done ? PALETTE.good : PALETTE.muted, 'left');
     });
+    // Upgrades show only while playing: the centred title / pause / end
+    // panels would cover the panel's left edge on those screens.
+    if (screen === SCREEN_PLAY) drawUpgrades(state);
     if (state.message && state.messageTime > 0) {
-      chip(340, 128, 600, 34, 'rgba(12,16,28,0.85)');
-      text(state.message, 640, 152, 16, '#fff', 'center', true);
+      chip(340, 128, 560, 34, 'rgba(12,16,28,0.85)');
+      text(state.message, 620, 152, 16, '#fff', 'center', true);
     }
     if (state.storm) {
       context.strokeStyle = 'rgba(180,200,255,0.6)';
@@ -385,7 +421,7 @@ export function createRenderer(canvas) {
       ['FIRE', state.built.campfire ? 1 : 0, '#ff7a2f'],
     ];
     chip(12, 640, 600, 68, PALETTE.hudBack);
-    text('INVENTORY — E gather • Q eat • SPACE attack • 1–5 craft', 24, 658, 12, PALETTE.muted, 'left', true);
+    text('INVENTORY — E gather • Q eat • SPACE attack • 1–5 craft • 6–9 upgrade', 24, 658, 12, PALETTE.muted, 'left', true);
     items.forEach(([name, count, color], i) => {
       const x = 24 + i * 72;
       context.fillStyle = color;
@@ -445,7 +481,8 @@ export function createRenderer(canvas) {
       if (state.built.campfire) glow(640, 492, 210, 'rgba(255,170,60,0.55)', 'rgba(255,120,30,0)');
       if (state.built.pyre) glow(1075, 500, 190, 'rgba(255,170,60,0.5)', 'rgba(255,120,30,0)');
       if (state.built.shelter) glow(945, 410, 130, 'rgba(255,190,90,0.28)', 'rgba(255,120,30,0)');
-      glow(state.player.x, state.player.y, 110, 'rgba(255,180,80,0.22)', 'rgba(255,120,30,0)');
+      // Lantern doubles Mara's own light radius at night.
+      glow(state.player.x, state.player.y, state.upgrades.lantern ? 220 : 110, 'rgba(255,180,80,0.22)', 'rgba(255,120,30,0)');
       context.globalCompositeOperation = 'source-over';
       for (const wolf of state.wolves) {
         for (const [ex, ey] of [[-50, -16], [-38, -16]]) {
@@ -458,10 +495,10 @@ export function createRenderer(canvas) {
         text('EMBER WOLF', wolf.x, wolf.y - 62, 13, '#ffd0c0', 'center', true);
       }
     }
-    drawHud(state);
+    drawHud(state, screen);
     drawInventory(state);
     if (screen === SCREEN_TITLE) {
-      drawPanel('EMBERFALL ISLE', ['5 days, 4 crafts, 1 rescue — Mara + Pip, stranded.', 'Gather wood, stone, berries and ember. Craft, build, survive.', 'Night brings ember wolves. Day 5 brings the storm. Dawn brings the boat.'], 'WASD move • E gather • SPACE attack • Press ENTER to start', '#ffd23e');
+      drawPanel('EMBERFALL ISLE', ['5 days, 4 crafts, 1 rescue — Mara + Pip, stranded.', 'Gather wood, stone, berries and ember. Craft, upgrade (6–9), survive.', 'Night brings ember wolves. Day 5 brings the storm. Dawn brings the boat.'], 'WASD move • E gather • SPACE attack • Press ENTER to start', '#ffd23e');
     } else if (screen === SCREEN_PAUSED) {
       drawPanel('PAUSED', ['The island waits for you.'], 'Press P to keep surviving', '#7ec8f2');
     } else if (screen === SCREEN_OVER) {

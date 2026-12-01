@@ -7,6 +7,7 @@ export function createInput(canvas) {
   const keys = new Set();
   let actions = 0;
   let queuedCraft = null;
+  let queuedUpgrade = null;
   let queuedGather = false;
   let queuedEat = false;
   let queuedAttack = false;
@@ -23,6 +24,10 @@ export function createInput(canvas) {
     if (event.code === 'Digit3') queuedCraft = 'shelter';
     if (event.code === 'Digit4') queuedCraft = 'spear';
     if (event.code === 'Digit5') queuedCraft = 'pyre';
+    if (event.code === 'Digit6') queuedUpgrade = 'axe2';
+    if (event.code === 'Digit7') queuedUpgrade = 'spear2';
+    if (event.code === 'Digit8') queuedUpgrade = 'lantern';
+    if (event.code === 'Digit9') queuedUpgrade = 'boots';
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
   }
   function onKeyUp(event) { keys.delete(event.code); }
@@ -54,8 +59,8 @@ export function createInput(canvas) {
   }
 
   function takeQueued() {
-    const queued = { gather: queuedGather, eat: queuedEat, attack: queuedAttack, craft: queuedCraft };
-    queuedGather = false; queuedEat = false; queuedAttack = false; queuedCraft = null;
+    const queued = { gather: queuedGather, eat: queuedEat, attack: queuedAttack, craft: queuedCraft, upgrade: queuedUpgrade };
+    queuedGather = false; queuedEat = false; queuedAttack = false; queuedCraft = null; queuedUpgrade = null;
     return queued;
   }
 
